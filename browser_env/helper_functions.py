@@ -58,6 +58,14 @@ def get_render_action(
             action_str = action["pw_code"]
         case _:
             raise ValueError(f"Unknown action type {action['action_type']}")
+
+    reasoning = action.get("reasoning", "")
+    if reasoning:
+        action_str += (
+            "<div class='action_reasoning' "
+            "style='background-color:#dfefff'><pre>"
+            f"{reasoning}</pre></div>"
+        )
     return action_str
 
 

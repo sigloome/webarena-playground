@@ -159,13 +159,13 @@ def llm_fuzzy_match(pred: str, reference: str, question: str) -> float:
     ]
 
     response = generate_from_openai_chat_completion(
-        model="gpt-4-1106-preview",
+        model="openai/gpt-5.1",
         messages=messages,
         temperature=0,
-        max_tokens=768,
+        max_tokens=2000,
         top_p=1.0,
         context_length=0,
-    ).lower()
+    )[0].lower()
     if "partially correct" in response or "incorrect" in response:
         return 0.0
     else:
@@ -194,13 +194,13 @@ def llm_ua_match(pred: str, reference: str, question: str) -> float:
     ]
 
     response = generate_from_openai_chat_completion(
-        model="gpt-4-1106-preview",
+        model="openai/gpt-5.1",
         messages=messages,
         temperature=0,
-        max_tokens=768,
+        max_tokens=2000,
         top_p=1.0,
         context_length=0,
-    ).lower()
+    )[0].lower()
     if "different" in response:
         return 0.0
     else:

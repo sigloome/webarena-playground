@@ -15,13 +15,7 @@ from browser_env.actions import (
     create_playwright_action,
 )
 from browser_env.utils import Observation, StateInfo
-from llms import (
-    call_llm,
-    generate_from_huggingface_completion,
-    generate_from_openai_chat_completion,
-    generate_from_openai_completion,
-    lm_config,
-)
+from llms import call_llm, lm_config
 from llms.tokenizers import Tokenizer
 
 
@@ -125,7 +119,7 @@ class PromptAgent(Agent):
         lm_config = self.lm_config
         n = 0
         while True:
-            response = call_llm(lm_config, prompt)
+            response, tool_calls, reasoning = call_llm(lm_config, prompt)
             force_prefix = self.prompt_constructor.instruction[
                 "meta_data"
             ].get("force_prefix", "")
@@ -144,11 +138,15 @@ class PromptAgent(Agent):
                         f"Unknown action type {self.action_set_tag}"
                     )
                 action["raw_prediction"] = response
+                action["tool_calls"] = tool_calls
+                action["reasoning"] = reasoning
                 break
             except ActionParsingError as e:
                 if n >= lm_config.gen_config["max_retry"]:
                     action = create_none_action()
                     action["raw_prediction"] = response
+                    action["tool_calls"] = tool_calls
+                    action["reasoning"] = reasoning
                     break
 
         return action

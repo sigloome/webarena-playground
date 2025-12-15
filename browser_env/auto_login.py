@@ -19,6 +19,20 @@ from browser_env.env_config import (
 
 HEADLESS = True
 SLOW_MO = 0
+RETRY_ATTEMPTS = 3
+
+
+def _with_retry(
+    action, attempts: int = RETRY_ATTEMPTS, delay_s: float = 0.0
+) -> None:
+    for i in range(attempts):
+        try:
+            action()
+            return
+        except Exception:
+            if i == attempts - 1:
+                raise
+            time.sleep(delay_s)
 
 
 SITES = ["gitlab", "shopping", "shopping_admin", "reddit"]
@@ -68,36 +82,52 @@ def renew_comb(comb: list[str], auth_folder: str = "./.auth") -> None:
     if "shopping" in comb:
         username = ACCOUNTS["shopping"]["username"]
         password = ACCOUNTS["shopping"]["password"]
-        page.goto(f"{SHOPPING}/customer/account/login/")
-        page.get_by_label("Email", exact=True).fill(username)
-        page.get_by_label("Password", exact=True).fill(password)
-        page.get_by_role("button", name="Sign In").click()
+
+        def _login_shopping() -> None:
+            page.goto(f"{SHOPPING}/customer/account/login/")
+            page.get_by_label("Email", exact=True).fill(username)
+            page.get_by_label("Password", exact=True).fill(password)
+            page.get_by_role("button", name="Sign In").click()
+
+        _with_retry(_login_shopping)
 
     if "reddit" in comb:
         username = ACCOUNTS["reddit"]["username"]
         password = ACCOUNTS["reddit"]["password"]
-        page.goto(f"{REDDIT}/login")
-        page.get_by_label("Username").fill(username)
-        page.get_by_label("Password").fill(password)
-        page.get_by_role("button", name="Log in").click()
+
+        def _login_reddit() -> None:
+            page.goto(f"{REDDIT}/login")
+            page.get_by_label("Username").fill(username)
+            page.get_by_label("Password").fill(password)
+            page.get_by_role("button", name="Log in").click()
+
+        _with_retry(_login_reddit)
 
     if "shopping_admin" in comb:
         username = ACCOUNTS["shopping_admin"]["username"]
         password = ACCOUNTS["shopping_admin"]["password"]
-        page.goto(f"{SHOPPING_ADMIN}")
-        page.get_by_placeholder("user name").fill(username)
-        page.get_by_placeholder("password").fill(password)
-        page.get_by_role("button", name="Sign in").click()
+
+        def _login_shopping_admin() -> None:
+            page.goto(f"{SHOPPING_ADMIN}")
+            page.get_by_placeholder("user name").fill(username)
+            page.get_by_placeholder("password").fill(password)
+            page.get_by_role("button", name="Sign in").click()
+
+        _with_retry(_login_shopping_admin)
 
     if "gitlab" in comb:
         username = ACCOUNTS["gitlab"]["username"]
         password = ACCOUNTS["gitlab"]["password"]
-        page.goto(f"{GITLAB}/users/sign_in")
-        page.get_by_test_id("username-field").click()
-        page.get_by_test_id("username-field").fill(username)
-        page.get_by_test_id("username-field").press("Tab")
-        page.get_by_test_id("password-field").fill(password)
-        page.get_by_test_id("sign-in-button").click()
+
+        def _login_gitlab() -> None:
+            page.goto(f"{GITLAB}/users/sign_in")
+            page.get_by_test_id("username-field").click()
+            page.get_by_test_id("username-field").fill(username)
+            page.get_by_test_id("username-field").press("Tab")
+            page.get_by_test_id("password-field").fill(password)
+            page.get_by_test_id("sign-in-button").click()
+
+        _with_retry(_login_gitlab)
 
     context.storage_state(path=f"{auth_folder}/{'.'.join(comb)}_state.json")
 

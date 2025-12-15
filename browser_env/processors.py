@@ -590,10 +590,16 @@ class TextObervationProcessor(ObservationProcessor):
                 if idx == current_tab_idx:
                     tab_titles[
                         idx
-                    ] = f"Tab {idx} (current): {open_tabs[idx].title()}"
+                    ] = f"Tab {idx} (focused): {open_tabs[idx].title()}\n"
                 else:
-                    tab_titles[idx] = f"Tab {idx}: {open_tabs[idx].title()}"
-            tab_title_str = " | ".join(tab_titles)
+                    tab_titles[idx] = f"Tab {idx}: {open_tabs[idx].title()}\n"
+            tab_title_str = (
+                "There are {} tabs open:\n".format(len(open_tabs))
+                + "".join(tab_titles)
+                + "The content of focused tab {}:".format(
+                    open_tabs[current_tab_idx].title()
+                )
+            )
         except Exception:
             tab_title_str = " | ".join(
                 ["Tab {idx}" for idx in range(len(open_tabs))]

@@ -1,3 +1,4 @@
+import importlib
 import json
 import re
 from pathlib import Path
@@ -35,16 +36,60 @@ class PromptConstructor(object):
         self.instruction: Instruction = instruction
         self.tokenizer = tokenizer
 
+        # Optional: configure tool-calling from instruction meta_data
+        try:
+            meta = self.instruction.get("meta_data", {})
+            if isinstance(meta, dict):
+                # Record allowed tool names; instantiate registry later in generation call
+                names = meta.get("tool_names")
+                if isinstance(names, list) and all(
+                    isinstance(n, str) for n in names
+                ):
+                    self.lm_config.gen_config["allowed_tool_names"] = names
+
+                tools_enabled = meta.get("tools_enabled")
+                if tools_enabled is not None:
+                    self.lm_config.gen_config["tools_enabled"] = bool(
+                        tools_enabled
+                    )
+
+                tool_choice = meta.get("tool_choice")
+                if tool_choice is not None:
+                    self.lm_config.gen_config["tool_choice"] = str(tool_choice)
+
+                # tool_registry can be a dotted path "module.Class" or a dict {module, class}
+                reg_spec = meta.get("tool_registry")
+                registry_instance = None
+                if isinstance(reg_spec, str) and "." in reg_spec:
+                    module_path, class_name = reg_spec.rsplit(".", 1)
+                    mod = importlib.import_module(module_path)
+                    reg_cls = getattr(mod, class_name)
+                    registry_instance = reg_cls()
+                elif isinstance(reg_spec, dict):
+                    module_path = reg_spec.get("module")
+                    class_name = reg_spec.get("class")
+                    if module_path and class_name:
+                        mod = importlib.import_module(module_path)
+                        reg_cls = getattr(mod, class_name)
+                        registry_instance = reg_cls()
+
+                if registry_instance is not None:
+                    self.lm_config.gen_config[
+                        "tool_registry"
+                    ] = registry_instance
+        except Exception:
+            # Silently ignore misconfiguration; defaults remain intact
+            pass
+
     def get_lm_api_input(
         self, intro: str, examples: list[tuple[str, str]], current: str
     ) -> APIInput:
-
         """Return the require format for an API"""
         message: list[dict[str, str]] | str
         if "openai" in self.lm_config.provider:
             if self.lm_config.mode == "chat":
                 message = [{"role": "system", "content": intro}]
-                for (x, y) in examples:
+                for x, y in examples:
                     message.append(
                         {
                             "role": "system",
@@ -232,15 +277,34 @@ class CoTPromptConstructor(PromptConstructor):
         if max_obs_length:
             obs = self.tokenizer.decode(self.tokenizer.encode(obs)[:max_obs_length])  # type: ignore[arg-type]
 
+        last_obs: str
+        if len(trajectory) >= 3:
+            # note that trajectory[-2] should be last action
+            last_obs = trajectory[-3]["observation"][self.obs_modality]
+        else:
+            last_obs = "[No Last observation]"
+        if max_obs_length:
+            last_obs = self.tokenizer.decode(self.tokenizer.encode(last_obs)[:max_obs_length])  # type: ignore[arg-type]
+
         page = state_info["info"]["page"]
         url = page.url
         previous_action_str = meta_data["action_history"][-1]
+        previous_actions_str = ", ".join(meta_data["action_history"])
         current = template.format(
             objective=intent,
             url=self.map_url_to_real(url),
             observation=obs,
+            last_observation=last_obs,
             previous_action=previous_action_str,
+            previous_actions=previous_actions_str,
         )
+        if (
+            self.instruction["meta_data"]["forbid_consecutive_actions"]
+            and len(meta_data["action_history"]) >= 2
+            and meta_data["action_history"][-1]
+            == meta_data["action_history"][-2]
+        ):
+            current += f"\nYou must not issue {previous_action_str} again, otherwise you will fail. Please try other actions."
 
         assert all([f"{{k}}" not in current for k in keywords])
 

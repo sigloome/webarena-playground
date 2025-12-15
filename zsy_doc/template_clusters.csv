@@ -1,0 +1,57 @@
+cluster,job_summary,template,task_ids
+Catalog & Inventory Operations,"Create, update, or adjust products, stock, pricing, and options.",Add a new {{option}} option {{value}} to the {{base_setting}} of {{product}},547
+Catalog & Inventory Operations,"Create, update, or adjust products, stock, pricing, and options.",Add a new {{option}} {{value}} to {{base_setting}} of {{product}},548
+Catalog & Inventory Operations,"Create, update, or adjust products, stock, pricing, and options.",Add a new {{option}} {{value}} to {{base_setting}} {{product}},"549,550"
+Catalog & Inventory Operations,"Create, update, or adjust products, stock, pricing, and options.","Add a simple product named {{product}} with {{stock}} in stock, available in size {{size}} and color {{color}}, priced at ${{price}}","694,695,696,697,698"
+Catalog & Inventory Operations,"Create, update, or adjust products, stock, pricing, and options.",Add new {{option}} {{value}} to {{base_setting}} of {{product}},551
+Review Moderation,Approve or delete reviews to curate store feedback.,Approve the positive reviews to display in our store.,771
+Order Operations,"Perform operational actions on orders (cancel, notify, update).",Cancel order {{id}},"470,471,472,473,474"
+Site Content & Theme,Preview or adjust site theme and page titles.,"Change the page title of ""{{old-heading}}"" page on my site to ""{{heading}}"".","486,487,488,489,490"
+Order Analytics,"Analyze order attributes, statuses, and payment differences.",Compare the payment difference of the last {{N}} {{status_1}} orders and {{status_2}} orders,196
+Reporting,Create or present operational reports and monthly order metrics.,Create a {{type}} report from {{start_date}} to {{end_date}},"710,711,712,713"
+Reporting,Create or present operational reports and monthly order metrics.,Create an {{type}} report from {{start_date}} to {{end_date}},709
+Review Moderation,Approve or delete reviews to curate store feedback.,Delete all {{review_type}},"772,773,774,775,776,790"
+Catalog & Inventory Operations,"Create, update, or adjust products, stock, pricing, and options.","Disable {{product}} from the site, they are facing some quality issues.","453,454,455,456,457"
+Catalog & Inventory Operations,"Create, update, or adjust products, stock, pricing, and options.",Draft a new marketing price rule for {{topic}} that offers {{rule}} for all customers,"699,700,701,702,703"
+Customer Analytics,"Identify customer activity, satisfaction, and cancellation patterns.",Find the customer name and email with phone number {{PhoneNum}},"208,209,210,211,212"
+Order Analytics,"Analyze order attributes, statuses, and payment differences.",Get the total payment amount of the last {{N}} {{status}} orders,"193,194,195,197"
+Order Analytics,"Analyze order attributes, statuses, and payment differences.",Get the {{attribute}} of the {{status}} order,"198,199,200,201,202,203,204"
+Uncategorized,Uncategorized or unsupported template.,Give me the {{Attribute}} of the products that have {{N}} units left,"183,184,185,186,187"
+Reviews Analytics,Measure review counts and extract sentiment-driven insights.,How many reviews our shop received {{time}}?,"344,345,346,347,348"
+Sales Analytics,"Analyze top products, brands, types, and search trends.",List the top {{n}} search terms in my store,"41,42,43"
+Order Analytics,"Analyze order attributes, statuses, and payment differences.",Lookup orders that are {{status}},"676,677,678,679,680"
+Catalog & Inventory Operations,"Create, update, or adjust products, stock, pricing, and options.",Make all {{product}} as out of stock,"501,502,503,504,505"
+Catalog & Inventory Operations,"Create, update, or adjust products, stock, pricing, and options.",Mark all {{brand}} shirts on sale,423
+Order Operations,"Perform operational actions on orders (cancel, notify, update).",Modify the address of order #{{order_id}} to {{address}},"538,539,540,541,542"
+Order Operations,"Perform operational actions on orders (cancel, notify, update).","Notify {{name}} in their most recent pending order with message ""{{message}}""","491,492,493,494,495"
+Reporting,Create or present operational reports and monthly order metrics.,Presents the monthly count of successful orders {{period}} in MM:COUNT format,"107,108,109,110,111"
+Site Content & Theme,Preview or adjust site theme and page titles.,Preview the {{name}} theme for my shop,"374,375"
+Customer Analytics,"Identify customer activity, satisfaction, and cancellation patterns.",Show all customers,157
+Reviews Analytics,Measure review counts and extract sentiment-driven insights.,Show me the customers who have expressed dissatisfaction with {{product}}?,"112,113,114"
+Reviews Analytics,Measure review counts and extract sentiment-driven insights.,Show me the name of the customers who have expressed dissatisfaction with {{product}},115
+Reviews Analytics,Measure review counts and extract sentiment-driven insights.,Show me the name of the customers who have expressed dissatisfaction with {{product}}?,116
+Customer Analytics,"Identify customer activity, satisfaction, and cancellation patterns.",Show me the {{information}} of the customer who is the most unhappy with {{product}},"243,244,245,246,247"
+Reviews Analytics,Measure review counts and extract sentiment-driven insights.,Tell me the reasons why customers like {{product}},"119,120,121,122,123"
+Reviews Analytics,Measure review counts and extract sentiment-driven insights.,"Tell me the the number of reviews that our store received by far that mention term ""{{term}}""","11,12,13,14,15"
+Customer Analytics,"Identify customer activity, satisfaction, and cancellation patterns.",Tell me the {{attribute}} of the customer who has the most cancellations in the history,"288,289,290,291,292"
+Uncategorized,Uncategorized or unsupported template.,Telll me the grand total of invoice {{id}}.,"94,95"
+Reporting,Create or present operational reports and monthly order metrics.,"Today is 3/15/2023, generate a {{report}} {{time_span}}","704,705,706,707,708"
+Order Operations,"Perform operational actions on orders (cancel, notify, update).",Update order #{{order}} with the {{service}} tracking number {{tracking}},"496,497,498,499,500"
+Catalog & Inventory Operations,"Create, update, or adjust products, stock, pricing, and options.",Update the description of {{product}} to highlight the real user positive reviews by quoting the comments,"544,545,546"
+Catalog & Inventory Operations,"Create, update, or adjust products, stock, pricing, and options.",Update the product description of {{product}} to highlight the real user positive reviews by quoting the comments,"464,543"
+Catalog & Inventory Operations,"Create, update, or adjust products, stock, pricing, and options.","We've received {{quantity}} {{product}}, please update the inventory.",769
+Catalog & Inventory Operations,"Create, update, or adjust products, stock, pricing, and options.","We've received {{quantity}}, update the inventory.",770
+Reviews Analytics,Measure review counts and extract sentiment-driven insights.,What are the key aspects that the customers don't like about {{product}},"213,214,215,216,217"
+Sales Analytics,"Analyze top products, brands, types, and search trends.",What are the top-{{n}} best-selling product in {{period}},4
+Sales Analytics,"Analyze top products, brands, types, and search trends.",What are the top-{{n}} best-selling product in {{year}},"3,6"
+Sales Analytics,"Analyze top products, brands, types, and search trends.",What brands appear most frequently among the top search terms?,127
+Sales Analytics,"Analyze top products, brands, types, and search trends.",What is the top-{{n}} best-selling brand in {{period}},1
+Sales Analytics,"Analyze top products, brands, types, and search trends.",What is the top-{{n}} best-selling product in {{year}},0
+Sales Analytics,"Analyze top products, brands, types, and search trends.",What is the top-{{n}} best-selling product type in {{period}},"2,5"
+Reviews Analytics,Measure review counts and extract sentiment-driven insights.,What is the total count of {{status}} reviews amongst all the reviews?,"77,78,79"
+Sales Analytics,"Analyze top products, brands, types, and search trends.",What's the total number of items sold in the most recent {{k}} orders?,"128,129,130,131"
+Customer Analytics,"Identify customer activity, satisfaction, and cancellation patterns.",Which customer has completed the {{quantifier}} number of orders in the entire history?,"62,65"
+Customer Analytics,"Identify customer activity, satisfaction, and cancellation patterns.",Which customer has placed {{number}} orders in the entire history?,64
+Customer Analytics,"Identify customer activity, satisfaction, and cancellation patterns.",Which customer(s) has completed the {{quantifier}} number of orders in the entire history?,63
+Uncategorized,Uncategorized or unsupported template.,{{action}} the price of {{config}} by {{amount}},"777,778,779,780,781,782"
+Catalog & Inventory Operations,"Create, update, or adjust products, stock, pricing, and options.","{{quantity}} {{product}} arrived, update the stock",768

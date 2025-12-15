@@ -1,4 +1,5 @@
 """Script to run end-to-end evaluation on the benchmark"""
+
 import argparse
 import glob
 import json
@@ -8,7 +9,16 @@ import random
 import subprocess
 import tempfile
 import time
+import warnings
 from pathlib import Path
+
+warnings.filterwarnings("ignore")
+
+from beartype.roar import BeartypeDecorHintPep585DeprecationWarning
+
+warnings.filterwarnings(
+    "ignore", category=BeartypeDecorHintPep585DeprecationWarning
+)
 
 import openai
 
@@ -54,6 +64,12 @@ logger.addHandler(file_handler)
 formatter = logging.Formatter("%(asctime)s - %(levelname)s - %(message)s")
 console_handler.setFormatter(formatter)
 file_handler.setFormatter(formatter)
+
+
+def suppress_beartype_warnings() -> None:
+    warnings.filterwarnings(
+        "ignore", category=BeartypeDecorHintPep585DeprecationWarning
+    )
 
 
 def config() -> argparse.Namespace:
@@ -268,7 +284,9 @@ def test(
                         ]
                     )
                     _c["storage_state"] = f"{temp_dir}/{cookie_file_name}"
-                    assert os.path.exists(_c["storage_state"])
+                    assert os.path.exists(
+                        _c["storage_state"]
+                    ), f"storage_state file not found: {_c['storage_state']}"
                     # update the config file
                     config_file = f"{temp_dir}/{os.path.basename(config_file)}"
                     with open(config_file, "w") as f:
@@ -276,65 +294,90 @@ def test(
 
             logger.info(f"[Config file]: {config_file}")
             logger.info(f"[Intent]: {intent}")
+            score: float
 
-            agent.reset(config_file)
-            trajectory: Trajectory = []
-            obs, info = env.reset(options={"config_file": config_file})
-            state_info: StateInfo = {"observation": obs, "info": info}
-            trajectory.append(state_info)
-
-            meta_data = {"action_history": ["None"]}
-            while True:
-                early_stop_flag, stop_info = early_stop(
-                    trajectory, max_steps, early_stop_thresholds
-                )
-
-                if early_stop_flag:
-                    action = create_stop_action(f"Early stop: {stop_info}")
-                else:
-                    try:
-                        action = agent.next_action(
-                            trajectory, intent, meta_data=meta_data
-                        )
-                    except ValueError as e:
-                        # get the error message
-                        action = create_stop_action(f"ERROR: {str(e)}")
-
-                trajectory.append(action)
-
-                action_str = get_action_description(
-                    action,
-                    state_info["info"]["observation_metadata"],
-                    action_set_tag=args.action_set_tag,
-                    prompt_constructor=agent.prompt_constructor
-                    if isinstance(agent, PromptAgent)
-                    else None,
-                )
-                render_helper.render(
-                    action, state_info, meta_data, args.render_screenshot
-                )
-                meta_data["action_history"].append(action_str)
-
-                if action["action_type"] == ActionTypes.STOP:
-                    break
-
-                obs, _, terminated, _, info = env.step(action)
-                state_info = {"observation": obs, "info": info}
+            def run_once() -> float:
+                agent.reset(config_file)
+                trajectory: Trajectory = []
+                obs, info = env.reset(options={"config_file": config_file})
+                state_info: StateInfo = {"observation": obs, "info": info}
                 trajectory.append(state_info)
 
-                if terminated:
-                    # add a action place holder
-                    trajectory.append(create_stop_action(""))
+                meta_data = {"action_history": ["None"]}
+                while True:
+                    early_stop_flag, stop_info = early_stop(
+                        trajectory, max_steps, early_stop_thresholds
+                    )
+
+                    if early_stop_flag:
+                        action = create_stop_action(f"Early stop: {stop_info}")
+                    else:
+                        try:
+                            action = agent.next_action(
+                                trajectory, intent, meta_data=meta_data
+                            )
+                        except ValueError as e:
+                            # get the error message
+                            action = create_stop_action(f"ERROR: {str(e)}")
+
+                    trajectory.append(action)
+
+                    action_str = get_action_description(
+                        action,
+                        state_info["info"]["observation_metadata"],
+                        action_set_tag=args.action_set_tag,
+                        prompt_constructor=(
+                            agent.prompt_constructor
+                            if isinstance(agent, PromptAgent)
+                            else None
+                        ),
+                    )
+                    render_helper.render(
+                        action, state_info, meta_data, args.render_screenshot
+                    )
+                    meta_data["action_history"].append(action_str)
+
+                    if action["action_type"] == ActionTypes.STOP:
+                        break
+
+                    obs, _, terminated, _, info = env.step(action)
+                    state_info = {"observation": obs, "info": info}
+                    trajectory.append(state_info)
+
+                    if terminated:
+                        # add a action place holder
+                        trajectory.append(create_stop_action(""))
+                        break
+
+                evaluator = evaluator_router(config_file)
+                score = evaluator(
+                    trajectory=trajectory,
+                    config_file=config_file,
+                    page=env.page,
+                    client=env.get_page_client(env.page),
+                )
+                return score
+
+            # Retry run_once() up to 3 times if it raises an error
+            _max_retries = 3
+            _attempt = 0
+            while True:
+                try:
+                    score = run_once()
                     break
-
-            evaluator = evaluator_router(config_file)
-            score = evaluator(
-                trajectory=trajectory,
-                config_file=config_file,
-                page=env.page,
-                client=env.get_page_client(env.page),
-            )
-
+                except Exception as e:
+                    # Handle region restrictions gracefully with the v2 SDK
+                    if "unsupported_country_region_territory" in str(e):
+                        logger.info(f"[OpenAI Error] {str(e)}")
+                        raise e
+                    _attempt += 1
+                    # Log failure information for debugging and traceability
+                    logger.info(
+                        f"[Retry] run_once() failed with {repr(e)} attempt={_attempt}/{_max_retries}"
+                    )
+                    if _attempt >= _max_retries:
+                        # Re-raise to be handled by outer exception logic
+                        raise e
             scores.append(score)
 
             if score == 1:
@@ -347,7 +390,7 @@ def test(
                     Path(args.result_dir) / "traces" / f"{task_id}.zip"
                 )
 
-        except openai.error.OpenAIError as e:
+        except openai.OpenAIError as e:
             logger.info(f"[OpenAI Error] {repr(e)}")
         except Exception as e:
             logger.info(f"[Unhandled Error] {repr(e)}]")
@@ -412,6 +455,7 @@ def dump_config(args: argparse.Namespace) -> None:
 
 
 if __name__ == "__main__":
+    suppress_beartype_warnings()
     args = config()
     args.sleep_after_execution = 2.0
     prepare(args)
@@ -420,7 +464,9 @@ if __name__ == "__main__":
     st_idx = args.test_start_idx
     ed_idx = args.test_end_idx
     for i in range(st_idx, ed_idx):
-        test_file_list.append(f"config_files/{i}.json")
+        file_name = f"config_files/{i}.json"
+        if os.path.exists(file_name):
+            test_file_list.append(file_name)
     if "debug" not in args.result_dir:
         test_file_list = get_unfinished(test_file_list, args.result_dir)
 
